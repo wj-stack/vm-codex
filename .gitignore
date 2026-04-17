@@ -1,9 +1,15 @@
 target/
 Cargo.lock
+debug/
+release/
 *.pdb
 *.ilk
 *.obj
+*.rlib
+*.rs.bk
+*.prof*
 *.log
+.env*
 .DS_Store
 .vscode/
 .idea/

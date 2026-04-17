@@ -11,6 +11,7 @@ Auto-generated from all feature plans. Last updated: 2026-04-17
 ## Active Technologies
 - Rust (no_std, latest stable compatible with windows-drivers-rs) + `windows-drivers-rs`, `wdk`, `core::arch::x86_64` intrinsics for `vmxon`/`vmwrite`/`vmread` (001-ept-memory-hook)
 - N/A (in-memory VMCS, EPT tables, shadow pages) (001-ept-memory-hook)
+- Rust (stable, user-mode) + `windows` (Win32 bindings), `clap` (CLI), `thiserror`/`anyhow` (error model), existing driver contract types (002-user-mode-client)
 
 - Rust（与 `windows-drivers-rs` 兼容的工具链；驱动侧按 WDK 约束构建） + `windows-drivers-rs`、Windows 内核接口绑定、用户态控制端通信库 (001-ept-memory-driver)
 
@@ -30,6 +31,7 @@ cargo test && cargo clippy
 Rust（与 `windows-drivers-rs` 兼容的工具链；驱动侧按 WDK 约束构建）: Follow standard conventions
 
 ## Recent Changes
+- 002-user-mode-client: Added Rust (stable, user-mode) + `windows` (Win32 bindings), `clap` (CLI), `thiserror`/`anyhow` (error model), existing driver contract types
 - 001-ept-memory-hook: Added Rust (no_std, latest stable compatible with windows-drivers-rs) + `windows-drivers-rs`, `wdk`, `core::arch::x86_64` intrinsics for `vmxon`/`vmwrite`/`vmread`
 
 - 001-ept-memory-driver: Added Rust（与 `windows-drivers-rs` 兼容的工具链；驱动侧按 WDK 约束构建） + `windows-drivers-rs`、Windows 内核接口绑定、用户态控制端通信库
