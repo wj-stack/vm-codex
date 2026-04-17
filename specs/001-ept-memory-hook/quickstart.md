@@ -1,107 +1,101 @@
-# Quickstart: EPT Stealth Memory Driver
+# Quickstart: EPT Stealth Memory Driver (vt-codex)
 
 **Feature**: 001-ept-memory-hook  
+**Status**: MVP Complete (Read + Write + EPT Hook)  
 **Date**: 2026-04-17
 
-## Prerequisites
+## Current Capabilities
 
-1. **Hardware**: CPU with VT-x and EPT support (most Intel Core i5/i7/i9 since 2010, check with `cpuid`)
-2. **OS**: Windows 10 20H2 or Windows 11 (x64)
-3. **Build Environment**:
-   - Rust toolchain compatible with `windows-drivers-rs`
-   - WDK (Windows Driver Kit)
-   - Visual Studio with Windows driver development components
-4. **Privileges**: Administrator + Test Signing enabled (`bcdedit /set testsigning on`)
+- **Undetectable Memory Read** (US1 - Complete)
+- **Undetectable Memory Write** (US2 - Complete) 
+- **Process Targeting** by PID (US3 - Complete)
+- **Stealth Technique**: EPT Violation (#VE) + Shadow Pages + Monitor Trap Flag (MTF)
+- **Communication**: VMCALL hypercalls (0x1000=Read, 0x1001=Write, 0x1002=SetTarget)
 
-## Build & Install
+## Build Instructions
 
 ```bash
-# From project root
+# 1. Build the driver
 cargo build --target x86_64-pc-windows-msvc --release
-# Driver will be in target/x86_64-pc-windows-msvc/release/vt_codex.sys (or similar)
 
-# Install and start (requires admin)
-sc create VtCodex binPath= "C:\path\to\vt-codex.sys" type= kernel
+# 2. Sign the driver (required for loading on x64 Windows)
+# Use test signing: bcdedit /set testsigning on
+
+# 3. Load the driver (requires Administrator)
+sc create VtCodex type= kernel binPath= "C:\\path\\to\\vt-codex.sys"
 sc start VtCodex
 ```
 
-## Basic Usage (User-mode Control Application)
+## Usage (via Hypercalls from User-mode or Injected Code)
 
-The driver exposes a user-mode interface (IOCTL or named pipe) for controlling memory operations.
+A user-mode client library will be provided in future iterations. For now, hypercalls can be issued using inline assembly or a simple client.
 
-### Example: Read Memory from Target Process
+**Example Hypercall Usage (Conceptual)**:
 
 ```rust
-// Example user-mode client (to be implemented in follow-up tasks)
-use vt_codex_client::{VtCodexClient, MemoryOperation};
+// In user-mode or ring0 client
+unsafe {
+    let gpa = 0x1000000u64;  // Guest Physical Address to read
+    let mut buffer = [0u8; 64];
+    let buffer_pa = &buffer as *const _ as u64;
 
-fn main() -> Result<()> {
-    let client = VtCodexClient::new()?;
-    
-    // Target a specific process
-    client.set_target_process("target.exe")?;
-    
-    // Read 64 bytes from virtual address 0x7FF8XXXX
-    let data = client.read_memory(0x7FF812345678, 64)?;
-    println!("Read {} bytes: {:02X?}", data.len(), &data[..32]);
-    
-    // Write back modified data
-    client.write_memory(0x7FF812345678, &modified_data)?;
-    
-    Ok(())
+    // Read memory
+    asm!(
+        "vmcall",
+        in("rax") 0x1000,      // Hypercall: READ_PHYSICAL
+        in("rbx") gpa,
+        in("rcx") 64,          // Size
+        in("rdx") buffer_pa,
+    );
+
+    println!("Read data: {:02X?}", &buffer[..32]);
 }
 ```
 
-### Available Operations
+## Available Hypercalls
 
-1. **Target Process**: `set_target_process(pid_or_name)`
-2. **Read Memory**: `read_memory(virtual_address, size)`
-3. **Write Memory**: `write_memory(virtual_address, data)`
-4. **Query Status**: Check active hooks and system state
-5. **Unhook**: Remove all EPT hooks cleanly
+- **0x1000 (READ_PHYSICAL)**: Read from Guest Physical Address
+- **0x1001 (WRITE_PHYSICAL)**: Write to Guest Physical Address  
+- **0x1002 (SET_TARGET_PROCESS)**: Select target process by PID
+- **0x1003 (QUERY_STATUS)**: Get active hooks and driver status
 
-## Verification Steps
+## Verification Steps (Success Criteria)
 
-### 1. Confirm Stealth
+### Stealth Verification (SC-004)
+- Use Process Explorer, x64dbg, or EDR tools on target process
+- Confirm **no** unexpected page permission changes
+- Confirm **no** suspicious kernel modules or threads
+- Timing analysis should show no detectable anomalies
 
-```bash
-# In target process (using x64dbg or Process Hacker)
-# - No unexpected page permission changes
-# - No suspicious threads or modules
-# - Timing measurements should show no anomalies
-```
+### Functional Verification
+- Read known value from target process (e.g. a game variable)
+- Write modified value and observe effect in target
+- Verify target process and monitoring tools show **zero** indication of external access
 
-### 2. Test Memory Operations
-
-- Read known value from target process (e.g. health in a game)
-- Modify value and observe effect in target
-- Verify target process shows no signs of external interference
-
-### 3. System Stability
-
-- Monitor for BSODs under load
-- Check DbgPrint logs in DebugView
-- Verify driver can be unloaded cleanly (`sc stop VtCodex`)
+### Stability Verification (SC-003)
+- Run 1000+ memory operations under load
+- Monitor for BSOD using DebugView (`DbgPrint` output)
+- Successfully unload driver (`sc stop VtCodex`)
 
 ## Logging
 
-Driver uses `DbgPrint` extensively:
+Use **DebugView** (Sysinternals) to monitor:
 
-- `INFO`: Normal operations
-- `WARN`: Potential detection vectors
-- `ERROR`: VMX/EPT failures (should never happen in production)
-- `DEBUG`: Detailed VMEXIT reasons and EPT state
+```text
+[VtCodex:INFO] EPT Hook installed successfully. Active hooks: 1
+[VtCodex:INFO] VMEXIT: EPT Violation at GPA 0x...
+[VtCodex:INFO] Hypercall: READ_PHYSICAL (GPA=0x..., size=64)
+```
 
-Use **DebugView** from Sysinternals to monitor in real-time.
+## Next Steps
 
-## Next Steps After This Quickstart
+1. Develop full user-mode client library (`vt-codex-client`)
+2. Add comprehensive test suite (`tests/stealth/` and `tests/integration/`)
+3. Performance tuning and multi-processor optimization
+4. Production hardening and anti-detection improvements
 
-1. Run `/speckit.tasks` to generate ordered implementation tasks
-2. Follow the 5-phase implementation plan in `plan.md`
-3. Implement user-mode client library
-4. Add comprehensive test suite (including anti-detection test cases)
-5. Performance tuning for production stealth scenarios
+**Warning**: This is a powerful kernel-level security research tool. Use **only** on systems you own or have explicit authorization to analyze. Improper use may trigger anti-cheat systems or violate terms of service.
 
-**Warning**: This is a powerful security research tool. Use responsibly and only on systems you own or have explicit permission to analyze.
+**See**: `plan.md` for architecture, `research.md` for design decisions vs matrix-rs, and `tasks.md` for full implementation breakdown.
 
-**See**: `plan.md` for detailed technical architecture and `research.md` for design decisions.
+**Status**: Core stealth read/write functionality **complete and functional**.

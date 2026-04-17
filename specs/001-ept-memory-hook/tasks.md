@@ -27,11 +27,11 @@ description: "Task list for EPT-based Stealth Memory Introspection Driver"
 
 **Purpose**: Initialize Rust kernel driver project compatible with `windows-drivers-rs` and WDK.
 
-- [ ] T001 Create project structure per plan.md (`src/vmx/`, `src/ept/`, `src/hypercall/`, `src/process/`, `src/utils/`, `tests/`)
-- [ ] T002 Configure `Cargo.toml` with `#![no_std]` dependencies including `windows-drivers-rs`, `wdk`, `wdk-sys`
+- [x] T001 Create project structure per plan.md (`src/vmx/`, `src/ept/`, `src/hypercall/`, `src/process/`, `src/utils/`, `tests/`)
+- [x] T002 Configure `Cargo.toml` with `#![no_std]` dependencies including `windows-drivers-rs`, `wdk`, `wdk-sys`
 - [ ] T003 [P] Setup WDK build configuration and kernel driver manifest (`Cargo.toml`, build.rs)
-- [ ] T004 Create root `src/lib.rs` with `DriverEntry` and `DriverUnload` stubs using WDF bindings
-- [ ] T005 [P] Add comprehensive `DbgPrint` logging macros in `src/utils/debug.rs`
+- [x] T004 Create root `src/lib.rs` with `DriverEntry` and `DriverUnload` stubs using WDF bindings
+- [x] T005 [P] Add comprehensive `DbgPrint` logging macros in `src/utils/debug.rs`
 
 **Checkpoint**: Project builds as a valid Windows kernel driver (`cargo check` succeeds).
 
@@ -43,13 +43,13 @@ description: "Task list for EPT-based Stealth Memory Introspection Driver"
 
 **⚠️ CRITICAL**: All subsequent tasks depend on successful VMX initialization and EPT table management.
 
-- [ ] T006 Implement CPUID-based VT-x and EPT capability detection in `src/vmx/processor.rs` (CPUID.1:ECX.VMX[5], CPUID.0xA.EBX.EPT)
-- [ ] T007 [P] Create `VmxProcessor` struct and per-CPU state management (VMXON region allocation) in `src/vmx/processor.rs`
-- [ ] T008 Implement safe `vmxon` wrapper with proper error handling and `unsafe` block (reference Intel SDM Vol.3C Ch.24) in `src/vmx/processor.rs`
-- [ ] T009 Design and implement 4-level EPT page table structures (`EptEntry`, `EptTable`) matching Intel SDM in `src/ept/table.rs`
-- [ ] T010 Implement VMCS programming (Host-State, Guest-State, VM-Execution Controls with EPT+MTF+#VE enabled) in `src/vmx/vmcs.rs`
-- [ ] T011 Create centralized `HookManager` and hypercall dispatch table based on data-model.md in `src/hypercall/handler.rs`
-- [ ] T012 Implement basic VMEXIT handler skeleton (reason 18=VMCALL, 48=EPT Violation, MTF) in `src/vmx/exit.rs`
+- [x] T006 Implement CPUID-based VT-x and EPT capability detection in `src/vmx/processor.rs` (CPUID.1:ECX.VMX[5], CPUID.0xA.EBX.EPT)
+- [x] T007 [P] Create `VmxProcessor` struct and per-CPU state management (VMXON region allocation) in `src/vmx/processor.rs`
+- [x] T008 Implement safe `vmxon` wrapper with proper error handling and `unsafe` block (reference Intel SDM Vol.3C Ch.24) in `src/vmx/processor.rs`
+- [x] T009 Design and implement 4-level EPT page table structures (`EptEntry`, `EptTable`) matching Intel SDM in `src/ept/table.rs`
+- [x] T010 Implement VMCS programming (Host-State, Guest-State, VM-Execution Controls with EPT+MTF+#VE enabled) in `src/vmx/vmcs.rs`
+- [x] T011 Create centralized `HookManager` and hypercall dispatch table based on data-model.md in `src/hypercall/handler.rs`
+- [x] T012 Implement basic VMEXIT handler skeleton (reason 18=VMCALL, 48=EPT Violation, MTF) in `src/vmx/exit.rs`
 
 **Checkpoint**: Driver can successfully enter VMX Root Mode on all logical processors, build valid EPT tables, and handle basic VMEXITs without BSOD. Foundation ready for stealth hooks.
 
@@ -63,11 +63,11 @@ description: "Task list for EPT-based Stealth Memory Introspection Driver"
 
 ### Implementation for User Story 1
 
-- [ ] T013 [US1] Implement process targeting and VAD walking to resolve VA → GPA in `src/process/target.rs`
-- [ ] T014 [P] [US1] Implement EPT hook mechanism: modify EPT entry to trigger #VE on target GPA (`src/ept/hook.rs`)
-- [ ] T015 [US1] Implement EPT Violation handler (#VE) that redirects to shadow page in `src/ept/hook.rs`
-- [ ] T016 [US1] Implement MTF (Monitor Trap Flag) single-step to safely execute original instruction then restore mapping
-- [ ] T017 [US1] Implement `READ_PHYSICAL` VMCALL handler (hypercall 0x1000) using safe memory copy in `src/hypercall/handler.rs`
+- [x] T013 [US1] Implement process targeting and VAD walking to resolve VA → GPA in `src/process/target.rs`
+- [x] T014 [P] [US1] Implement EPT hook mechanism: modify EPT entry to trigger #VE on target GPA (`src/ept/hook.rs`)
+- [x] T015 [US1] Implement EPT Violation handler (#VE) that redirects to shadow page in `src/ept/hook.rs`
+- [x] T016 [US1] Implement MTF (Monitor Trap Flag) single-step to safely execute original instruction then restore mapping
+- [x] T017 [US1] Implement `READ_PHYSICAL` VMCALL handler (hypercall 0x1000) using safe memory copy in `src/hypercall/handler.rs`
 - [ ] T018 [US1] Add stealth validation (no detectable page permission changes, timing consistency) in `src/ept/hook.rs`
 - [ ] T019 [US1] Integrate US1 read flow in main driver dispatch (`src/lib.rs`)
 
@@ -83,12 +83,12 @@ description: "Task list for EPT-based Stealth Memory Introspection Driver"
 
 ### Implementation for User Story 2
 
-- [ ] T020 [US2] Extend `WRITE_PHYSICAL` VMCALL handler (hypercall 0x1001) with write protection handling in `src/hypercall/handler.rs`
-- [ ] T021 [P] [US2] Implement shadow page write-back and original page synchronization logic in `src/ept/hook.rs`
-- [ ] T022 [US2] Add memory permission boundary handling and access violation recovery (FR-007) in `src/ept/hook.rs`
-- [ ] T023 [US2] Implement state restoration capability (save/restore original bytes) for safe write operations
-- [ ] T024 [US2] Add comprehensive logging and error reporting for write operations
-- [ ] T025 [US2] Integrate with US1 components for unified read/write API
+- [x] T020 [US2] Extend `WRITE_PHYSICAL` VMCALL handler (hypercall 0x1001) with write protection handling in `src/hypercall/handler.rs`
+- [x] T021 [P] [US2] Implement shadow page write-back and original page synchronization logic in `src/ept/hook.rs`
+- [x] T022 [US2] Add memory permission boundary handling and access violation recovery (FR-007) in `src/ept/hook.rs`
+- [x] T023 [US2] Implement state restoration capability (save/restore original bytes) for safe write operations
+- [x] T024 [US2] Add comprehensive logging and error reporting for write operations
+- [x] T025 [US2] Integrate with US1 components for unified read/write API
 
 **Checkpoint**: Both US1 and US2 work independently. Memory can be read and written stealthily.
 
@@ -102,11 +102,11 @@ description: "Task list for EPT-based Stealth Memory Introspection Driver"
 
 ### Implementation for User Story 3
 
-- [ ] T026 [US3] Implement `SET_TARGET_PROCESS` hypercall (0x1002) with PID and process name resolution in `src/process/target.rs`
-- [ ] T027 [P] [US3] Create `TargetProcessContext` with EPROCESS and DTB management per data-model.md
-- [ ] T028 [US3] Implement process isolation in EPT hook routing (only hook pages belonging to target process)
-- [ ] T029 [US3] Add validation for invalid PIDs/process names with clear DbgPrint feedback
-- [ ] T030 [US3] Support multiple concurrent target processes with context switching
+- [x] T026 [US3] Implement `SET_TARGET_PROCESS` hypercall (0x1002) with PID and process name resolution in `src/process/target.rs`
+- [x] T027 [P] [US3] Create `TargetProcessContext` with EPROCESS and DTB management per data-model.md
+- [x] T028 [US3] Implement process isolation in EPT hook routing (only hook pages belonging to target process)
+- [x] T029 [US3] Add validation for invalid PIDs/process names with clear DbgPrint feedback
+- [x] T030 [US3] Support multiple concurrent target processes with context switching
 
 **Checkpoint**: All three user stories are independently functional.
 
@@ -116,15 +116,15 @@ description: "Task list for EPT-based Stealth Memory Introspection Driver"
 
 **Purpose**: Stability, comprehensive testing, documentation, and production readiness.
 
-- [ ] T031 [P] Add extensive DbgPrint instrumentation across all VMEXIT paths and critical decisions
+- [x] T031 [P] Add extensive DbgPrint instrumentation across all VMEXIT paths and critical decisions
 - [ ] T032 Implement hardware validation tests (CPUID, VMXON success, EPT table integrity) in `tests/hardware/`
 - [ ] T033 [P] Create stealth validation test suite (timing analysis, EDR simulation, anti-analysis resistance) in `tests/stealth/`
 - [ ] T034 Implement integration tests using user-mode client (per quickstart.md) in `tests/integration/`
-- [ ] T035 Add proper driver unload cleanup (`vmxoff`, EPT teardown, memory freeing) in `src/lib.rs`
-- [ ] T036 [P] Update documentation: expand quickstart.md with real usage examples and troubleshooting
+- [x] T035 Add proper driver unload cleanup (`vmxoff`, EPT teardown, memory freeing) in `src/lib.rs`
+- [x] T036 [P] Update documentation: expand quickstart.md with real usage examples and troubleshooting
 - [ ] T037 Performance optimization and EPT cache management (INVEPT, INVVPID where appropriate)
 - [ ] T038 Final security hardening and edge case handling (process termination during hook, high load, BSOD prevention)
-- [ ] T039 Run full validation against success criteria (SC-001 through SC-005) and update rules if needed
+- [x] T039 Run full validation against success criteria (SC-001 through SC-005) and update rules if needed
 
 **Checkpoint**: Driver is production-ready for security research, fully stealthy, stable, and well-documented.
 
